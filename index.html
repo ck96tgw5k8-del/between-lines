@@ -2,8 +2,12 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#f7f6f1">
+  <meta name="apple-mobile-web-app-title" content="Between Lines">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
   <title>Between Lines — 영어로 쓰는 나의 기록</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Gowun+Batang:wght@400;700&family=Manrope:wght@400;500;600;700;800&display=swap');
@@ -21,6 +25,7 @@
       --peach: #f5e9df;
       --serif: "Gowun Batang", Georgia, serif;
       --sans: "DM Sans", "Manrope", sans-serif;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
       --shadow: 0 18px 55px rgba(57, 54, 42, .07);
     }
 
@@ -79,6 +84,7 @@
     }
     .nav button.active, .nav button:hover { color: var(--green); }
     .nav button.active { font-weight: 700; }
+    .nav-icon, .detail-back { display: none; }
     .profile {
       width: 34px;
       height: 34px;
@@ -136,7 +142,7 @@
     .button:hover { background: var(--green-dark); transform: translateY(-1px); }
     .button.secondary { background: transparent; color: var(--green); border-color: #cdd8cd; }
     .button.secondary:hover { background: var(--sage); }
-    .button.small { min-height: 39px; padding: 0 15px; font-size: 12px; }
+    .button.small { flex-shrink: 0; white-space: nowrap; min-height: 39px; padding: 0 15px; font-size: 12px; }
     .text-button {
       border: 0;
       background: none;
@@ -369,6 +375,79 @@
       .recent-item { padding: 14px; }
       .page-heading h1 { font-size: 37px; }
     }
+
+    /* App-style layout for phones and in-app web views */
+    @media (max-width: 800px) {
+      :root { --tabbar: 60px; }
+      body { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; overscroll-behavior-y: none; }
+      button, .recent-item, .record-row, .prompt-step { touch-action: manipulation; }
+      .shell { min-height: 100dvh; }
+      .topbar { height: calc(56px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 20px 0; }
+      .profile { display: none; }
+      main { padding: 24px max(18px, env(safe-area-inset-right)) 32px max(18px, env(safe-area-inset-left)); }
+      footer { padding-bottom: calc(var(--tabbar) + 25px + var(--safe-bottom)); }
+      .nav {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 4;
+        gap: 0;
+        height: calc(var(--tabbar) + var(--safe-bottom));
+        padding-bottom: var(--safe-bottom);
+        border-top: 1px solid var(--line);
+        background: var(--white);
+      }
+      .nav button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; font-size: 12px; }
+      .nav-icon { display: block; font-size: 19px; line-height: 1.2; }
+      /* Writing gets the whole screen, and the tab bar never rides on top of the keyboard. */
+      body[data-view="writer"] .nav, body[data-view="refine"] .nav,
+      body:has(textarea:focus, input:focus) .nav { display: none; }
+      body[data-view="writer"] footer, body[data-view="refine"] footer { display: none; }
+
+      /* 16px keeps iOS from zooming the page when a field is focused. */
+      textarea, .dictionary-search input { font-size: 16px; }
+      .button, .button.small { min-height: 46px; font-size: 14px; }
+      .back-link, .skip-button, .text-button, .filter { min-height: 44px; font-size: 14px; }
+      .intro, .hero-card .question { font-size: 15px; }
+      .recent-meta, .record-row span, .status-pill, .card-bottom, .save-state, .progress-row, .word-count, .section-head p,
+      .writing-guidance, .helper-box, .dictionary-note, .dictionary-heading > span, .topic-card .topic-foot, .topic-card .category { font-size: 12px; }
+      .topic-card p, .modal ol, .review-prompts ol, .review-prompts summary, .feedback-box p, .dictionary-result, .dictionary-result a { font-size: 14px; }
+      .record-text { font-size: 16px; }
+
+      .hero { padding-bottom: 36px; }
+      .writer-top { margin-bottom: 12px; }
+      .writer-layout { gap: 18px; }
+      .prompt-panel > p { margin-bottom: 0; font-size: 14px; }
+      .prompt-list { display: flex; justify-content: space-between; margin-top: 12px; }
+      .prompt-step { padding: 0; border: 0; }
+      .prompt-step .step-num { flex-basis: 44px; width: 44px; height: 44px; font-size: 14px; }
+      .prompt-step.active .step-num { background: var(--green); color: white; }
+      .step-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .writer-actions { align-items: center; }
+
+      /* Records: the list and one record are separate screens. */
+      .record-layout.has-detail .record-list, .record-layout:not(.has-detail) .record-detail { display: none; }
+      .record-detail { padding: 18px; }
+      .detail-back { display: inline-block; margin-bottom: 8px; padding: 0; }
+
+      .overlay { place-items: end center; padding: 0; }
+      .modal { width: 100%; max-height: 88dvh; overflow-y: auto; padding: 26px 22px calc(22px + var(--safe-bottom)); border-radius: 18px 18px 0 0; }
+      .modal-actions .button { flex: 1; }
+      body:has(.overlay.active) { overflow: hidden; }
+    }
+    @media (max-width: 520px) {
+      .stat { flex-direction: column; text-align: center; }
+      .stat span:last-child { font-size: 12px; }
+      h1, .page-heading h1, .refine-layout h1 { font-size: 34px; letter-spacing: -1.5px; }
+    }
+    /* Inside another app (data-host is set), that app draws the title bar and back button. */
+    .ad-slot:empty { display: none; }
+    .ad-slot { width: 100%; margin-top: 36px; }
+    html[data-host] .back-link, html[data-host] .detail-back, html[data-host] .dictionary-result a { display: none; }
+    html[data-host] .writer-top { justify-content: flex-end; }
+    html[data-host] .brand, html[data-host] .profile { display: none; }
+    html[data-host] .topbar { justify-content: center; }
+    @media (max-width: 800px) { html[data-host] .topbar { height: 0; padding: 0; border: 0; } }
+    @media (prefers-reduced-motion: reduce) { .view { animation: none; } }
   </style>
 </head>
 <body>
@@ -378,9 +457,9 @@
         <span class="brand-mark">b</span><span>between <span>lines</span></span>
       </button>
       <nav class="nav" aria-label="주 메뉴">
-        <button class="active" data-view="home">오늘</button>
-        <button data-view="topics">주제 탐색</button>
-        <button data-view="records">내 기록</button>
+        <button class="active" data-view="home"><span class="nav-icon" aria-hidden="true">✎</span>오늘</button>
+        <button data-view="topics"><span class="nav-icon" aria-hidden="true">✳</span>주제 탐색</button>
+        <button data-view="records"><span class="nav-icon" aria-hidden="true">▤</span>내 기록</button>
       </nav>
       <div class="profile" aria-label="내 프로필">나</div>
     </header>
@@ -404,6 +483,7 @@
           </div>
           <div class="recent-list" id="recent-list"></div>
         </section>
+        <div class="ad-slot" data-ad="home"></div>
       </section>
 
       <section id="topics" class="view">
@@ -414,6 +494,7 @@
         </div>
         <div class="filters" id="filters"></div>
         <div class="topic-grid" id="topic-grid"></div>
+        <div class="ad-slot" data-ad="topics"></div>
       </section>
 
       <section id="writer" class="view">
@@ -430,16 +511,16 @@
             <h2 id="current-question"></h2>
             <p class="writing-guidance">Write your thoughts in English. You can polish the grammar later.</p>
             <textarea id="answer-input" placeholder="Start with a small detail..."></textarea>
-            <section class="dictionary" aria-label="Korean-English dictionary">
+            <section class="dictionary" aria-label="한영·영한 사전">
               <div class="dictionary-heading">
-                <div><div class="eyebrow">KOREAN → ENGLISH</div><strong>Quick dictionary</strong></div>
-                <span>한국어 단어 또는 문장을 입력하세요</span>
+                <div><div class="eyebrow">한국어 ↔ ENGLISH</div><strong>Quick dictionary</strong></div>
+                <span>한국어나 영어를 입력하세요</span>
               </div>
               <div class="dictionary-search">
-                <input id="dictionary-input" type="search" placeholder="예: 공정성, 소속감" autocomplete="off">
-                <button class="button secondary small" id="dictionary-search-button" type="button">영어 찾기</button>
+                <input id="dictionary-input" type="search" placeholder="예: 공정성, belonging" autocomplete="off">
+                <button class="button secondary small" id="dictionary-search-button" type="button">찾기</button>
               </div>
-              <div class="dictionary-note">검색어는 번역 결과를 제공하기 위해 MyMemory 번역 서비스로 전송됩니다.</div>
+              <div class="dictionary-note">검색하거나 글에서 선택한 표현은 번역 결과를 제공하기 위해 MyMemory 번역 서비스로 전송됩니다.</div>
               <div class="dictionary-result" id="dictionary-result" aria-live="polite"></div>
             </section>
             <div class="writer-actions">
@@ -481,6 +562,7 @@
           <div class="record-list" id="record-list"></div>
           <article class="record-detail" id="record-detail"><div class="record-empty">왼쪽에서 글을 선택하면<br>당신의 기록이 펼쳐져요.</div></article>
         </div>
+        <div class="ad-slot" data-ad="records"></div>
       </section>
     </main>
     <footer>BETWEEN LINES &nbsp; · &nbsp; 작은 글쓰기가 쌓여 나만의 이야기가 됩니다.</footer>
@@ -558,8 +640,10 @@
     };
     const storageKey = "between-lines-records-v1";
     const draftKey = "between-lines-draft-v1";
-    let records = loadRecords();
-    let draft = loadDraft();
+    // The web version uses these defaults. An app shell passes its own to startApp().
+    const host = { onSave() {}, onView() {} };
+    let records = [];
+    let draft = {};
     let activeTopic = null;
     let currentStep = 0;
     let selectedRecordId = null;
@@ -575,11 +659,20 @@
       try { return JSON.parse(localStorage.getItem(draftKey) || "{}"); }
       catch (error) { console.error("Could not load your draft.", error); return {}; }
     }
-    function persistRecords() { localStorage.setItem(storageKey, JSON.stringify(records)); }
+    function writeStore(key, value) {
+      const text = JSON.stringify(value);
+      host.onSave(key, text);
+      try { localStorage.setItem(key, text); return true; }
+      catch (error) { console.error("Could not save to this device.", error); return false; }
+    }
+    function persistRecords() { return writeStore(storageKey, records); }
+    function persistAnswers(answers) {
+      draft[activeTopic.id] = { ...draft[activeTopic.id], answers, step: currentStep };
+      return writeStore(draftKey, draft);
+    }
     function persistDraft() {
       if (!activeTopic) return;
-      draft[activeTopic.id] = { answers: [...(draft[activeTopic.id]?.answers || [])], step: currentStep };
-      localStorage.setItem(draftKey, JSON.stringify(draft));
+      persistAnswers([...(draft[activeTopic.id]?.answers || [])]);
     }
     function todayTopic() {
       return getDailyTopics()[0];
@@ -615,13 +708,42 @@
       return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
     }
     function countWords(text) { return text.trim() ? text.trim().split(/\s+/).length : 0; }
-    function showView(id) {
+    // Screens live in browser history, so the phone's back button and swipe work like in an app.
+    function showView(id, detail = {}, replace = false) {
+      const current = history.state || {};
+      const same = current.view === id && current.record === detail.record && !current.modal;
+      const depth = (current.depth || 0) + (replace || same ? 0 : 1);
+      const state = { view: id, ...detail, depth };
+      history[replace || same ? "replaceState" : "pushState"](state, "");
+      renderView(state);
+    }
+    function renderView(state) {
+      const id = state.view;
+      document.body.dataset.view = id;
       document.querySelectorAll(".view").forEach(view => view.classList.toggle("active", view.id === id));
       document.querySelectorAll(".nav button").forEach(button => button.classList.toggle("active", button.dataset.view === id));
       if (id === "home") renderHome();
       if (id === "topics") renderTopics();
-      if (id === "records") renderRecords();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (id === "records") {
+        selectedRecordId = state.record || null;
+        document.querySelector(".record-layout").classList.toggle("has-detail", Boolean(selectedRecordId));
+        renderRecords();
+      }
+      window.scrollTo(0, 0);
+      host.onView(id);
+    }
+    function handleBack(event) {
+      const state = event.state || { view: "home" };
+      hideModal();
+      if (state.modal) { showTopicModal(state.modal); return; }
+      if (state.view === "writer" || state.view === "refine") {
+        if (activeTopic?.id !== state.topic) {
+          loadTopic(state.topic);
+          state.view = "writer";
+        }
+        renderWriter();
+      }
+      renderView(state);
     }
     function renderHome() {
       const topic = todayTopic();
@@ -667,9 +789,12 @@
     }
     function setFilter(category) { activeFilter = category; renderTopics(); }
     function openTopic(id) {
+      if (!topics.some(item => item.id === id)) return;
+      history.pushState({ ...history.state, modal: id, depth: (history.state?.depth || 0) + 1 }, "");
+      showTopicModal(id);
+    }
+    function showTopicModal(id) {
       const topic = topics.find(item => item.id === id);
-      if (!topic) return;
-      activeTopic = topic;
       const saved = draft[id] || {};
       const answers = saved.answers || [];
       document.getElementById("modal-content").innerHTML = `
@@ -680,15 +805,17 @@
         <div class="modal-actions"><button class="button secondary small" onclick="closeModal()">다른 주제 보기</button><button class="button small" onclick="startWriting('${id}')">${answers.some(Boolean) ? "이어서 쓰기" : "이 주제로 쓰기"} ↗</button></div>`;
       document.getElementById("topic-modal").classList.add("active");
     }
-    function closeModal() { document.getElementById("topic-modal").classList.remove("active"); }
-    function startWriting(id) {
-      closeModal();
+    function hideModal() { document.getElementById("topic-modal").classList.remove("active"); }
+    function closeModal() { history.back(); }
+    function loadTopic(id) {
       activeTopic = topics.find(item => item.id === id);
-      if (!activeTopic) return;
-      const saved = draft[id] || {};
-      currentStep = Math.min(saved.step || 0, activeTopic.questions.length - 1);
+      currentStep = Math.min(draft[id]?.step || 0, activeTopic.questions.length - 1);
+    }
+    function startWriting(id) {
+      hideModal();
+      loadTopic(id);
       renderWriter();
-      showView("writer");
+      showView("writer", { topic: id }, true);
     }
     function renderWriter() {
       const answers = draft[activeTopic.id]?.answers || [];
@@ -698,7 +825,7 @@
         <h2>${activeTopic.title}</h2><p>${prompt.main}</p>
         <div class="prompt-list">${prompt.questions.map((question, index) => `
           <div class="prompt-step ${index === currentStep ? "active" : ""} ${answers[index]?.trim() ? "done" : ""}" onclick="goToStep(${index})">
-            <span class="step-num">${answers[index]?.trim() ? "✓" : index + 1}</span><span>${question}</span>
+            <span class="step-num">${answers[index]?.trim() ? "✓" : index + 1}</span><span class="step-text">${question}</span>
           </div>`).join("")}</div>`;
       document.getElementById("question-number").textContent = `QUESTION ${String(currentStep + 1).padStart(2, "0")}`;
       document.getElementById("current-question").textContent = prompt.questions[currentStep];
@@ -712,20 +839,10 @@
       document.getElementById("skip-question").style.visibility = last ? "hidden" : "visible";
     }
     function goToStep(index) {
-      saveCurrentAnswer();
+      saveAnswerWithoutRender();
       currentStep = index;
       persistDraft();
       renderWriter();
-    }
-    function saveCurrentAnswer() {
-      if (!activeTopic) return;
-      const answers = [...(draft[activeTopic.id]?.answers || [])];
-      answers[currentStep] = document.getElementById("answer-input").value;
-      draft[activeTopic.id] = { answers, step: currentStep };
-      localStorage.setItem(draftKey, JSON.stringify(draft));
-      document.getElementById("save-state").textContent = "자동 저장됨";
-      renderWriter();
-      document.getElementById("answer-input").focus();
     }
     function moveStep(direction) {
       saveAnswerWithoutRender();
@@ -737,21 +854,24 @@
     function saveAnswerWithoutRender() {
       const answers = [...(draft[activeTopic.id]?.answers || [])];
       answers[currentStep] = document.getElementById("answer-input").value;
-      draft[activeTopic.id] = { answers, step: currentStep };
-      localStorage.setItem(draftKey, JSON.stringify(draft));
-      document.getElementById("save-state").textContent = "저장됨";
+      const saved = persistAnswers(answers);
+      document.getElementById("save-state").textContent = saved ? "저장됨" : "저장하지 못했어요";
+    }
+    function joinNotes() {
+      return (draft[activeTopic.id]?.answers || []).filter(answer => answer?.trim()).join("\n\n");
     }
     function openRefine() {
       saveAnswerWithoutRender();
-      const answers = draft[activeTopic.id]?.answers || [];
       document.getElementById("review-questions").innerHTML = getPrompt(activeTopic).questions.map(question => `<li>${question}</li>`).join("");
-      const paragraph = answers.filter(answer => answer?.trim()).join("\n\n");
-      document.getElementById("paragraph-input").value = paragraph;
+      const notes = joinNotes();
+      const saved = draft[activeTopic.id];
+      // Keep an unfinished paragraph unless the notes it came from have changed.
+      document.getElementById("paragraph-input").value = saved.paragraph && saved.paragraphNotes === notes ? saved.paragraph : notes;
       updateWordCount();
       document.getElementById("feedback-preview").innerHTML = "";
       document.getElementById("save-writing").textContent = "글 저장하고 피드백 보기 ↗";
       document.getElementById("save-writing").disabled = false;
-      showView("refine");
+      showView("refine", { topic: activeTopic.id });
     }
     function createFeedback(text) {
       const words = countWords(text);
@@ -778,18 +898,22 @@
         date: new Date().toISOString(), original: text, final: "", answers: [...answers], feedback
       };
       records.unshift(record);
-      persistRecords();
+      if (!persistRecords()) {
+        records.shift();
+        document.getElementById("feedback-preview").innerHTML = `<div class="feedback-box"><p>기기에 저장하지 못했어요. 글을 복사해 둔 뒤 저장 공간을 확인하고 다시 시도해 주세요.</p></div>`;
+        return;
+      }
       selectedRecordId = id;
       document.getElementById("feedback-preview").innerHTML = `
         <div class="feedback-box"><div class="eyebrow">A NOTE FOR YOUR NEXT DRAFT</div>
           <h3>${feedback.summary}</h3><p>${feedback.note}</p>
           <p style="margin-top:10px">※ 현재는 AI 교정이 연결되지 않아 글을 자동으로 수정하지 않아요. 아래 기록에서 직접 다듬은 최종본을 저장할 수 있어요.</p>
-          <button class="button secondary small" style="margin-top:16px" onclick="showView('records');openRecord('${id}')">내 기록에서 이어 쓰기 →</button>
+          <button class="button secondary small" style="margin-top:16px" onclick="openRecord('${id}')">내 기록에서 이어 쓰기 →</button>
         </div>`;
       document.getElementById("save-writing").textContent = "저장 완료 ✓";
       document.getElementById("save-writing").disabled = true;
       delete draft[activeTopic.id];
-      localStorage.setItem(draftKey, JSON.stringify(draft));
+      writeStore(draftKey, draft);
       renderHome();
     }
     function updateWordCount() {
@@ -803,17 +927,16 @@
           <strong>${escapeHtml(item.topicTitle)}</strong><span>${prettyDate(item.date)} · ${countWords(item.original)} words</span>
         </div>`).join("") : `<div class="empty-state">아직 기록이 없어요.<br>첫 글을 써 보세요.</div>`;
       if (selectedRecordId && records.some(item => item.id === selectedRecordId)) renderRecordDetail(selectedRecordId);
-      else if (!sorted.length) document.getElementById("record-detail").innerHTML = `<div class="record-empty">첫 번째 영어 글을 완성하면<br>이곳에서 다시 읽을 수 있어요.</div>`;
+      else document.getElementById("record-detail").innerHTML = `<div class="record-empty">${sorted.length ? "왼쪽에서 글을 선택하면<br>당신의 기록이 펼쳐져요." : "첫 번째 영어 글을 완성하면<br>이곳에서 다시 읽을 수 있어요."}</div>`;
     }
     function openRecord(id) {
-      selectedRecordId = id;
-      showView("records");
-      renderRecordDetail(id);
+      showView("records", { record: id });
     }
     function renderRecordDetail(id) {
       const item = records.find(record => record.id === id);
       if (!item) return;
       document.getElementById("record-detail").innerHTML = `
+        <button class="back-link detail-back" onclick="showView('records')">← 기록 목록</button>
         <div class="eyebrow">${item.category} &nbsp; · &nbsp; ${prettyDate(item.date)}</div>
         <h2>${escapeHtml(item.topicTitle)}</h2>
         <h3>MY FIRST DRAFT</h3><div class="record-text">${escapeHtml(item.original)}</div>
@@ -826,9 +949,9 @@
       const item = records.find(record => record.id === id);
       if (!item) return;
       item.final = document.getElementById("final-version").value.trim();
-      persistRecords();
-      renderRecordDetail(id);
-      document.querySelector("#record-detail .button").textContent = "저장했어요 ✓";
+      const saved = persistRecords();
+      if (saved) renderRecordDetail(id);
+      document.querySelector("#record-detail .button").textContent = saved ? "저장했어요 ✓" : "저장하지 못했어요. 다시 시도";
     }
     function escapeHtml(value) {
       return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -838,15 +961,19 @@
       const result = document.getElementById("dictionary-result");
       const term = input.value.trim();
       if (!term) {
-        result.textContent = "영어로 찾을 한국어 단어나 문장을 입력해 주세요.";
+        result.textContent = "찾을 단어나 문장을 입력해 주세요.";
         input.focus();
         return;
       }
       result.textContent = "Looking up...";
       const requestId = ++dictionaryRequestId;
-      const query = new URLSearchParams({ q: term, langpair: "ko|en" });
+      const query = new URLSearchParams({ q: term, langpair: /[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(term) ? "ko|en" : "en|ko" });
       try {
         const response = await fetch(`https://api.mymemory.translated.net/get?${query}`);
+        if (response.status === 429) {
+          if (requestId === dictionaryRequestId) result.textContent = "오늘 쓸 수 있는 무료 번역을 모두 썼어요. 내일 다시 찾아 주세요.";
+          return;
+        }
         if (!response.ok) throw new Error(`Dictionary service returned ${response.status}.`);
         const data = await response.json();
         if (requestId !== dictionaryRequestId) return;
@@ -855,7 +982,7 @@
           result.textContent = "번역 결과가 없어요. 더 짧은 단어나 문장으로 다시 검색해 보세요.";
           return;
         }
-        result.innerHTML = `<strong>${escapeHtml(term)}</strong><br>${escapeHtml(translation)}<br><a href="https://en.dict.naver.com/#/search?query=${encodeURIComponent(translation)}" target="_blank" rel="noopener noreferrer">네이버 영어사전에서 결과 보기 ↗</a>`;
+        result.innerHTML = `<strong>${escapeHtml(term)}</strong><br>${escapeHtml(translation)}<br><a href="https://en.dict.naver.com/#/search?query=${encodeURIComponent(/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(term) ? translation : term)}" target="_blank" rel="noopener noreferrer">네이버 영어사전에서 결과 보기 ↗</a>`;
       } catch (error) {
         if (requestId !== dictionaryRequestId) return;
         console.error("Dictionary lookup failed.", error);
@@ -868,7 +995,7 @@
       if (!selected || selected.length > 60) return;
       document.getElementById("dictionary-input").value = selected;
       window.clearTimeout(dictionaryLookupTimer);
-      dictionaryLookupTimer = window.setTimeout(lookupDictionary, 350);
+      dictionaryLookupTimer = window.setTimeout(lookupDictionary, 600);
     }
 
     document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
@@ -885,10 +1012,14 @@
     document.getElementById("prev-question").addEventListener("click", () => moveStep(-1));
     document.getElementById("next-question").addEventListener("click", () => moveStep(1));
     document.getElementById("skip-question").addEventListener("click", () => moveStep(1));
-    document.getElementById("back-to-writer").addEventListener("click", () => { renderWriter(); showView("writer"); });
+    document.getElementById("back-to-writer").addEventListener("click", () => history.back());
     document.getElementById("paragraph-input").addEventListener("input", () => {
       document.getElementById("paragraph-input").style.borderColor = "";
       updateWordCount();
+      if (activeTopic && draft[activeTopic.id]) {
+        Object.assign(draft[activeTopic.id], { paragraph: document.getElementById("paragraph-input").value, paragraphNotes: joinNotes() });
+        writeStore(draftKey, draft);
+      }
     });
     document.getElementById("save-writing").addEventListener("click", saveWriting);
     document.getElementById("dictionary-search-button").addEventListener("click", lookupDictionary);
@@ -896,11 +1027,27 @@
       if (event.key === "Enter") { event.preventDefault(); lookupDictionary(); }
     });
     document.getElementById("answer-input").addEventListener("mouseup", lookupSelectedWord);
+    // Touch selection fires no mouseup.
+    document.getElementById("answer-input").addEventListener("select", lookupSelectedWord);
     document.getElementById("answer-input").addEventListener("keyup", event => {
       if (event.shiftKey || event.key.startsWith("Arrow")) lookupSelectedWord();
     });
-    renderHome();
-    scheduleDailyRefresh();
+    // Returns false on the first screen, where an app shell should close instead.
+    function goBack() {
+      if (!history.state?.depth) return false;
+      history.back();
+      return true;
+    }
+    function startApp(shell = {}) {
+      Object.assign(host, shell);
+      records = loadRecords();
+      draft = loadDraft();
+      window.addEventListener("popstate", handleBack);
+      history.replaceState(null, "");
+      showView("home", {}, true);
+      scheduleDailyRefresh();
+    }
+    if (!document.documentElement.dataset.host) startApp();
   </script>
 </body>
 </html>
